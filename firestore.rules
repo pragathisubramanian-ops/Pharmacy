@@ -1,0 +1,318 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Hardened Primitives
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'photoURL',
+          'defaultUpiId', 'pushAlertsEnabled', 'lastAutoRaiseSync',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoURL',
+          'defaultUpiId', 'pushAlertsEnabled', 'themeMode', 'lastAutoRaiseSync',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() <= 100
+        && data.email is string && data.email.size() <= 200
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.defaultUpiId is string && data.defaultUpiId.size() <= 120
+        && data.pushAlertsEnabled is bool
+        && (!('themeMode' in data) || (data.themeMode is string && data.themeMode in ['light', 'dark']))
+        && data.lastAutoRaiseSync is string && data.lastAutoRaiseSync.size() <= 32
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'type', 'title', 'category', 'amount', 'date', 'monthKey',
+          'description', 'paymentMethod', 'status', 'dueDate', 'upiId', 'upiApp',
+          'linkedTaskId', 'paidAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'type', 'title', 'category', 'amount', 'date', 'monthKey',
+          'description', 'paymentMethod', 'status', 'dueDate', 'upiId', 'upiApp',
+          'linkedTaskId', 'paidAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.type in ['income', 'expense']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && data.amount is number && data.amount > 0 && data.amount <= 100000000
+        && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.monthKey is string && data.monthKey.size() == 7 && data.monthKey.matches('^\\d{4}-\\d{2}$')
+        && data.description is string && data.description.size() <= 300
+        && data.paymentMethod in ['Income', 'Cash', 'Card', 'UPI', 'Net Banking', 'Pay Later']
+        && data.status in ['paid', 'pending']
+        && data.dueDate is string && data.dueDate.size() <= 10 && data.dueDate.matches('^(|\\d{4}-\\d{2}-\\d{2})$')
+        && data.upiId is string && data.upiId.size() <= 120
+        && data.upiApp in ['', 'GPay', 'PhonePe', 'Paytm', 'BHIM']
+        && data.linkedTaskId is string && data.linkedTaskId.size() <= 128
+        && data.paidAt is string && data.paidAt.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTaskItem(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'title', 'mode', 'priority', 'category', 'deadline',
+          'billAmount', 'payeeUpiId', 'notes', 'status', 'recurringRuleId',
+          'instanceMonth', 'linkedTxId', 'closedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'title', 'mode', 'priority', 'category', 'deadline',
+          'billAmount', 'payeeUpiId', 'notes', 'status', 'recurringRuleId',
+          'instanceMonth', 'linkedTxId', 'closedAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.mode in ['one_time', 'monthly_instance']
+        && data.priority in ['Urgent', 'High', 'Medium', 'Low']
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && data.deadline is string && data.deadline.size() == 10 && data.deadline.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.billAmount is number && data.billAmount >= 0 && data.billAmount <= 100000000
+        && data.payeeUpiId is string && data.payeeUpiId.size() <= 120
+        && data.notes is string && data.notes.size() <= 400
+        && data.status in ['open', 'closed']
+        && data.recurringRuleId is string && data.recurringRuleId.size() <= 128
+        && data.instanceMonth is string && data.instanceMonth.size() <= 7 && data.instanceMonth.matches('^(|\\d{4}-\\d{2})$')
+        && data.linkedTxId is string && data.linkedTxId.size() <= 128
+        && data.closedAt is string && data.closedAt.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRecurringTaskRule(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'title', 'priority', 'category', 'triggerDay',
+          'startMonth', 'endMonth', 'billAmount', 'payeeUpiId', 'notes',
+          'isPaused', 'lastRaisedMonth', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'title', 'priority', 'category', 'triggerDay',
+          'startMonth', 'endMonth', 'billAmount', 'payeeUpiId', 'notes',
+          'isPaused', 'lastRaisedMonth', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.priority in ['Urgent', 'High', 'Medium', 'Low']
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && data.triggerDay is int && data.triggerDay >= 1 && data.triggerDay <= 28
+        && data.startMonth is string && data.startMonth.size() == 7 && data.startMonth.matches('^\\d{4}-\\d{2}$')
+        && data.endMonth is string && data.endMonth.size() == 7 && data.endMonth.matches('^\\d{4}-\\d{2}$')
+        && data.startMonth <= data.endMonth
+        && data.billAmount is number && data.billAmount >= 0 && data.billAmount <= 100000000
+        && data.payeeUpiId is string && data.payeeUpiId.size() <= 120
+        && data.notes is string && data.notes.size() <= 400
+        && data.isPaused is bool
+        && data.lastRaisedMonth is string && data.lastRaisedMonth.size() <= 7 && data.lastRaisedMonth.matches('^(|\\d{4}-\\d{2})$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppNotification(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'title', 'body', 'kind', 'refId', 'isRead', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'title', 'body', 'kind', 'refId', 'isRead', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 320
+        && data.kind in ['urgent_deadline', 'auto_raised', 'pending_due', 'payment_settled']
+        && data.refId is string && data.refId.size() <= 128
+        && data.isRead is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Match Rules
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'defaultUpiId', 'pushAlertsEnabled', 'themeMode', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['lastAutoRaiseSync', 'updatedAt'])
+        );
+      allow delete: if false;
+
+      match /transactions/{txId} {
+        allow get: if isValidId(userId) && isValidId(txId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(txId)
+          && isOwner(userId)
+          && isValidTransaction(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(txId)
+          && isOwner(userId)
+          && isValidTransaction(incoming(), userId)
+          && existing().status == 'pending'
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Settle pending payment to paid
+            (
+              incoming().status == 'paid'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentMethod', 'upiId', 'upiApp', 'paidAt', 'dueDate', 'linkedTaskId', 'updatedAt'])
+            )
+            ||
+            // Action: Edit pending details while still pending
+            (
+              incoming().status == 'pending'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'amount', 'date', 'monthKey', 'description', 'dueDate', 'upiId', 'upiApp', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(txId) && isOwner(userId);
+      }
+
+      match /tasks/{taskId} {
+        allow get: if isValidId(userId) && isValidId(taskId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(taskId)
+          && isOwner(userId)
+          && isValidTaskItem(incoming(), userId)
+          && incoming().status == 'open'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(taskId)
+          && isOwner(userId)
+          && isValidTaskItem(incoming(), userId)
+          // Terminal State Locking: permanently closed tasks cannot be modified or reopened
+          && existing().status == 'open'
+          && incoming().userId == existing().userId
+          && incoming().mode == existing().mode
+          && incoming().recurringRuleId == existing().recurringRuleId
+          && incoming().instanceMonth == existing().instanceMonth
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Permanently close / approve task
+            (
+              incoming().status == 'closed'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'closedAt', 'linkedTxId', 'updatedAt'])
+            )
+            ||
+            // Action: Edit open task fields
+            (
+              incoming().status == 'open'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'priority', 'category', 'deadline', 'billAmount', 'payeeUpiId', 'notes', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(taskId) && isOwner(userId);
+      }
+
+      match /recurringTasks/{ruleId} {
+        allow get: if isValidId(userId) && isValidId(ruleId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(ruleId)
+          && isOwner(userId)
+          && isValidRecurringTaskRule(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(ruleId)
+          && isOwner(userId)
+          && isValidRecurringTaskRule(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Pause or resume recurring rule
+            incoming().diff(existing()).affectedKeys().hasOnly(['isPaused', 'updatedAt'])
+            ||
+            // Action: Record last raised month during auto-raise sync
+            incoming().diff(existing()).affectedKeys().hasOnly(['lastRaisedMonth', 'updatedAt'])
+            ||
+            // Action: Edit rule details
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'priority', 'category', 'triggerDay', 'startMonth', 'endMonth', 'billAmount', 'payeeUpiId', 'notes', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(ruleId) && isOwner(userId);
+      }
+
+      match /notifications/{notifId} {
+        allow get: if isValidId(userId) && isValidId(notifId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(notifId)
+          && isOwner(userId)
+          && isValidAppNotification(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(notifId)
+          && isOwner(userId)
+          && isValidAppNotification(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['isRead', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(notifId) && isOwner(userId);
+      }
+    }
+  }
+}
