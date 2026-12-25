@@ -97,6 +97,7 @@
 @media(max-width:760px){.inventory-title-row{align-items:flex-start}.inventory-actions{flex-direction:column}.inventory-summary{grid-template-columns:1fr 1fr}.inventory-toolbar{align-items:flex-start;gap:8px}.inventory-search{width:100%}.inventory-toolbar{flex-direction:column}.inventory-filter{width:100%;overflow-x:auto}.inventory-workspace{overflow-x:auto}.inventory-table-head,.inventory-row{min-width:720px}.inventory-adjust-panel{left:10px;right:10px;width:auto;top:70px}}
 
 .zoom-control{display:flex;align-items:center;gap:5px;color:#64748b;font-size:11px}.zoom-control select{height:30px;border:1px solid #dce4ec;border-radius:7px;background:white;color:#334155}.header-actions{gap:7px}.pos-layout{height:calc(100vh - 190px);min-height:620px}.medicine-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.medicine-card{min-height:92px;border-radius:8px}.pos-cart{border-radius:8px}.cart-lines{max-height:none}.bill-summary{background:#fbfdff;border-radius:0 0 8px 8px}.print-receipt{display:none}
+.pwa-install{height:30px;border:1px solid #1769aa;background:#fff;color:#1769aa;border-radius:7px;padding:0 9px;font-size:11px;font-weight:750}.network.offline{color:#b91c1c;background:#fef2f2}
 @media(max-width:1100px){.pos-layout{height:auto}.header-actions .date,.header-actions .network{display:none}}
 @media(max-width:760px){.zoom-control{display:none}.pos-layout{min-height:0}.medicine-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.medicine-card{min-height:88px}.header-actions{display:flex}}
 @media print{

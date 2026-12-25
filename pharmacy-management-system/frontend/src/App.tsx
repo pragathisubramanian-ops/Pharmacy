@@ -11,6 +11,11 @@ const api = axios.create({
 })
 type RecordRow = Record<string, unknown>
 
+interface InstallPromptEvent extends Event {
+  prompt: () => Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
+}
+
 const modules = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'billing', label: 'Billing', icon: ShoppingCart },
@@ -44,6 +49,32 @@ function App() {
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [zoom,setZoom] = useState(100)
+  const [installPrompt,setInstallPrompt] = useState<InstallPromptEvent | null>(null)
+  const [online,setOnline] = useState(navigator.onLine)
+
+  useEffect(() => {
+    const handleInstallPrompt = (event: Event) => {
+      event.preventDefault()
+      setInstallPrompt(event as InstallPromptEvent)
+    }
+    const handleOnline = () => setOnline(true)
+    const handleOffline = () => setOnline(false)
+    window.addEventListener('beforeinstallprompt', handleInstallPrompt)
+    window.addEventListener('online', handleOnline)
+    window.addEventListener('offline', handleOffline)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleInstallPrompt)
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener('offline', handleOffline)
+    }
+  }, [])
+
+  async function installApp() {
+    if (!installPrompt) return
+    await installPrompt.prompt()
+    await installPrompt.userChoice
+    setInstallPrompt(null)
+  }
 
   async function login(event: FormEvent) {
     event.preventDefault()
@@ -123,7 +154,8 @@ function App() {
               </select>
             </label>
             <span className="date"><CalendarDays size={16} />{today}</span>
-            <span className="network"><Wifi size={16} />Online</span>
+            {installPrompt && <button className="pwa-install" type="button" onClick={installApp}>Install app</button>}
+            <span className="network"><Wifi size={16} />{online ? 'Online' : 'Offline'}</span>
             <button className="icon-button" aria-label="Notifications"><Bell size={19} /><i /></button>
           </div>
         </header>
