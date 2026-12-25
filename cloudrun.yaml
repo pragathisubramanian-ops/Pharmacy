@@ -1,0 +1,23 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: pharmacy-api
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: "2"
+    spec:
+      containers:
+        - image: IMAGE_URL
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DATABASE_URL
+              value: DATABASE_URL_VALUE
+            - name: JWT_SECRET_KEY
+              value: JWT_SECRET_VALUE
+            - name: JWT_ALGORITHM
+              value: HS256
+            - name: CORS_ORIGINS
+              value: CORS_ORIGINS_VALUE
