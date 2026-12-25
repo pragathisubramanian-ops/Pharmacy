@@ -1,0 +1,8 @@
+{
+  "name": "TaskLedger",
+  "description": "Personal task and payment maintenance mobile app with income and expenditure tracking, UPI deep-link checkout, and recurring monthly task automation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

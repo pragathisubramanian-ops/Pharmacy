@@ -1,0 +1,419 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user settings and Google profile metadata for TaskLedger.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "defaultUpiId": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "pushAlertsEnabled": {
+          "type": "boolean"
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "lastAutoRaiseSync": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "photoURL",
+        "defaultUpiId",
+        "pushAlertsEnabled",
+        "lastAutoRaiseSync",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "An income, paid expenditure, or pending Pay Later / UPI checkout ledger item.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["income", "expense"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "amount": {
+          "type": "number"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "monthKey": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^\\d{4}-\\d{2}$"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["Income", "Cash", "Card", "UPI", "Net Banking", "Pay Later"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["paid", "pending"]
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^(|\\d{4}-\\d{2}-\\d{2})$"
+        },
+        "upiId": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "upiApp": {
+          "type": "string",
+          "enum": ["", "GPay", "PhonePe", "Paytm", "BHIM"]
+        },
+        "linkedTaskId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "paidAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "type",
+        "title",
+        "category",
+        "amount",
+        "date",
+        "monthKey",
+        "description",
+        "paymentMethod",
+        "status",
+        "dueDate",
+        "upiId",
+        "upiApp",
+        "linkedTaskId",
+        "paidAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TaskItem": {
+      "title": "TaskItem",
+      "description": "A one-time or auto-raised monthly task with priority, deadline, and optional bill payment link.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["one_time", "monthly_instance"]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["Urgent", "High", "Medium", "Low"]
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "deadline": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "billAmount": {
+          "type": "number"
+        },
+        "payeeUpiId": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "closed"]
+        },
+        "recurringRuleId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "instanceMonth": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^(|\\d{4}-\\d{2})$"
+        },
+        "linkedTxId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "closedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "mode",
+        "priority",
+        "category",
+        "deadline",
+        "billAmount",
+        "payeeUpiId",
+        "notes",
+        "status",
+        "recurringRuleId",
+        "instanceMonth",
+        "linkedTxId",
+        "closedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RecurringTaskRule": {
+      "title": "RecurringTaskRule",
+      "description": "A recurring monthly task template that auto-raises monthly TaskItem instances between startMonth and endMonth.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["Urgent", "High", "Medium", "Low"]
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "triggerDay": {
+          "type": "integer"
+        },
+        "startMonth": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^\\d{4}-\\d{2}$"
+        },
+        "endMonth": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^\\d{4}-\\d{2}$"
+        },
+        "billAmount": {
+          "type": "number"
+        },
+        "payeeUpiId": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "isPaused": {
+          "type": "boolean"
+        },
+        "lastRaisedMonth": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^(|\\d{4}-\\d{2})$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "priority",
+        "category",
+        "triggerDay",
+        "startMonth",
+        "endMonth",
+        "billAmount",
+        "payeeUpiId",
+        "notes",
+        "isPaused",
+        "lastRaisedMonth",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "In-app notification alert for urgent deadlines, auto-raised monthly tasks, and pending dues.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 320
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["urgent_deadline", "auto_raised", "pending_due", "payment_settled"]
+        },
+        "refId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "isRead": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "body",
+        "kind",
+        "refId",
+        "isRead",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile and app preferences."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Owner-only income, paid expenditure, and pending payment transactions."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/TaskItem" },
+      "description": "Owner-only one-time and monthly auto-raised tasks with permanent close locking."
+    },
+    "/users/{userId}/recurringTasks/{ruleId}": {
+      "schema": { "$ref": "#/entities/RecurringTaskRule" },
+      "description": "Owner-only recurring monthly task templates."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "Owner-only task and payment notification alerts."
+    }
+  }
+}
