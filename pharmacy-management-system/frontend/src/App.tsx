@@ -10,7 +10,7 @@ const configuredApiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.r
 const localApiUrl =
   window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
     ? `${window.location.protocol}//${window.location.hostname}:8000/api`
-    : `${window.location.protocol}//${window.location.hostname}:8000/api`
+    : '/api'
 const apiBaseUrl = configuredApiUrl
   ? (configuredApiUrl.endsWith('/api') ? configuredApiUrl : `${configuredApiUrl}/api`)
   : localApiUrl
