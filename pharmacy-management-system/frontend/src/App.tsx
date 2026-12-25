@@ -6,9 +6,15 @@ import { Button, Input, StatusBadge } from './components/DesignSystem'
 import { Typeahead } from './components/Typeahead'
 import './App.css'
 
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? `${window.location.protocol}//${window.location.hostname}:8000/api`,
-})
+const configuredApiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '')
+const localApiUrl =
+  window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? `${window.location.protocol}//${window.location.hostname}:8000/api`
+    : `${window.location.protocol}//${window.location.hostname}:8000/api`
+const apiBaseUrl = configuredApiUrl
+  ? (configuredApiUrl.endsWith('/api') ? configuredApiUrl : `${configuredApiUrl}/api`)
+  : localApiUrl
+const api = axios.create({ baseURL: apiBaseUrl })
 type RecordRow = Record<string, unknown>
 
 interface InstallPromptEvent extends Event {
