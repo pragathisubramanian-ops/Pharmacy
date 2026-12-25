@@ -1,0 +1,25 @@
+name: pharmacy-api
+service:
+  name: pharmacy-api
+  type: web
+  regions:
+    - fra
+  git:
+    repository: github.com/pragathisubramanian-ops/Pharmacy
+    branch: main
+    dockerfile: pharmacy-management-system/backend/Dockerfile
+  ports:
+    - port: 8080
+      protocol: http
+  routes:
+    - path: /
+      port: 8080
+  env:
+    - key: DATABASE_URL
+      value: ""
+    - key: JWT_SECRET_KEY
+      value: ""
+    - key: JWT_ALGORITHM
+      value: HS256
+    - key: CORS_ORIGINS
+      value: https://pragathisubramanian-ops.github.io
