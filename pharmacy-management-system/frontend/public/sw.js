@@ -1,5 +1,5 @@
 const CACHE = 'my-pharmacy-shell-v1';
-const APP_SHELL = ['/', '/offline.html'];
+const APP_SHELL = ['./', './offline.html'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(APP_SHELL)));
@@ -31,7 +31,7 @@ self.addEventListener('fetch', event => {
       .catch(async () => {
         const cached = await caches.match(event.request);
         if (cached) return cached;
-        if (event.request.mode === 'navigate') return caches.match('/offline.html');
+        if (event.request.mode === 'navigate') return caches.match('./offline.html');
         return Response.error();
       })
   );
