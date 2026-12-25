@@ -23,14 +23,16 @@ jobs:
         with:
           node-version: 20
           cache: npm
+          cache-dependency-path: pharmacy-management-system/frontend/package-lock.json
       - name: Build My Pharmacy static frontend
+        working-directory: pharmacy-management-system/frontend
         run: npm ci && npm run build
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: pharmacy-management-system/frontend/dist
 
   deploy:
     environment:
